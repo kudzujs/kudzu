@@ -99,3 +99,8 @@ Then reduce any proven behavior or failure into this fixture. Current evidence
 uses graceful tab closure and explicit delivery barriers; it does not establish
 process-crash durability, BFCache restoration, concurrent conflicting writes,
 live query invalidation, automatic retries or exactly-once behavior.
+
+The [renderer-crash continuation](./actual-crash-recovery.md) now proves
+heartbeat promotion and real readback in pinned upstream for completed and
+uncertain writes. It also retains two uncaught background-read errors, so
+whole-app recovery and live-leader eviction/resumption remain open gates.

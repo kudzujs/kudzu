@@ -1,5 +1,35 @@
 # Performance Records
 
+## Actual Renderer Crash And Heartbeat Handoff (2026-11-30)
+
+The [packet](docs/next-architecture/actual-crash-recovery.md) executes CDP
+`Page.crash` against a real upstream leader renderer. Five final browser cases
+observe heartbeat eviction and follower promotion in 17,523–17,640 ms with
+the original ten-second heartbeat interval. Completed and post-commit writes
+retain their returned account IDs and 10.00 balances after reload; an
+undelivered request creates no account. The association-only baseline still
+loses pending settlement, while the existing uncertainty candidate emits one
+error and does not replay the mutation.
+
+The completed-write candidate retains two uncaught background-read uncertainty
+errors; this is not error-free whole-application recovery. Original application
+assets are rebuilt from the pinned archive; both coordinator bundles remain
+byte-identical to the earlier pending-request packet. The raw crash probe,
+receipts, original build inventory, source/patches and failure logs are retained.
+Semantic primitives/core passes/core LOC/runtime concepts/browser-byte delta:
++0. Timing samples are diagnostic observations, not performance comparisons.
+
+Evidence release: `evidence-actual-crash-recovery-2026-11-30`.
+Archive: [actual-crash-recovery.tar.gz](https://github.com/kudzujs/kudzu/releases/download/evidence-actual-crash-recovery-2026-11-30/actual-crash-recovery.tar.gz).
+SHA256: `7c31774ab3e307e989e43bfba3b03db98cf71b5b9c5dcabc4e53c9cdb8a9f7e7`.
+`npm run check` and the project journey plus 393 tests pass; nine Linux-only
+tests skip on macOS. The running suite survived a harness restart and completed;
+it was not rerun to replace the interrupted tool response. CI covers Linux.
+
+Core remains 0.17.14. The npm workflow selects `v`-prefixed tags so this dedicated
+evidence release does not publish packages. Next: classify background-read
+rejections; separately investigate live unresponsive-leader fencing/resumption.
+
 ## Actual Coordination Through Kudzu (2026-11-14)
 
 The [packet](docs/next-architecture/actual-kudzu-coordination.md) connects

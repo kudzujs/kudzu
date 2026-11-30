@@ -69,9 +69,12 @@ intake now records reopened-budget handoff and a separately validated upstream
 fresh-create correction. Completed follower account creation now survives graceful
 handoff and reload. Pending-request loss now has a browser-proven upstream
 uncertain-outcome correction candidate, and the bounded Kudzu effect/port
-reduction passes with explicit reload/readback before retry. The next gate
-establishes abrupt leader loss and heartbeat eviction in pinned upstream before
-making any crash-recovery claim or extending the reduction.
+reduction passes with explicit reload/readback before retry.
+The [renderer-crash packet](docs/next-architecture/actual-crash-recovery.md)
+now observes heartbeat eviction, promotion and real database readback in five
+upstream cases. Two uncaught background-read uncertainty errors remain in the
+completed-write case; classifying those paths is next. Live but unresponsive
+leader eviction/resumption remains a separate fencing gate.
 
 An AI should be able to migrate ordinary React-shaped TypeScript and TSX to CDN-deployable static HTML, CSS, and only the route-specific ESM capabilities actually used, with minimal source restructuring.
 
