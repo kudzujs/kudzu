@@ -1,5 +1,10 @@
 # Kudzu Releases
 
+## 0.17.20 - WebAssembly assets and IPv6 dev URLs
+
+- Serve WebAssembly as `application/wasm` so public modules can compile directly from the HTTP response. Match asset extensions without case sensitivity.
+- Print a valid bracketed URL when the development server listens on an IPv6 address.
+
 ## 0.17.19 - Dev config recovery and link handling
 
 - `kudzu dev` now stays running when startup configuration is invalid. Save the corrected config to rebuild and serve the site without restarting the process.

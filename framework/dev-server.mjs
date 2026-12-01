@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { readFile, stat, watch } from "node:fs/promises"
 import { createServer } from "node:http"
+import { isIPv6 } from "node:net"
 import { dirname, extname, join, resolve, sep } from "node:path"
 import { browserPath, withBase } from "./compiler/path-helpers.mjs"
 import { stateSchema } from "./dev-state.js"
@@ -89,7 +90,7 @@ export async function startDevServer({ build, port, host, root, sourceDirectory,
   })
 
   const listeningPort = await listenDevServer(server, port, host)
-  console.log(`Kudzu dev server: http://${host}:${listeningPort}`)
+  console.log(`Kudzu dev server: http://${isIPv6(host) ? `[${host}]` : host}:${listeningPort}`)
 
   let timer
   let rebuilding = false
@@ -304,7 +305,8 @@ function contentType(file) {
     ".css": "text/css; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
     ".mjs": "text/javascript; charset=utf-8",
+    ".wasm": "application/wasm",
     ".json": "application/json; charset=utf-8",
     ".svg": "image/svg+xml"
-  }[extname(file)] ?? "application/octet-stream"
+  }[extname(file).toLowerCase()] ?? "application/octet-stream"
 }
