@@ -306,6 +306,7 @@ function contentType(file) {
     ".js": "text/javascript; charset=utf-8",
     ".mjs": "text/javascript; charset=utf-8",
     ".wasm": "application/wasm",
+    ".webmanifest": "application/manifest+json",
     ".json": "application/json; charset=utf-8",
     ".svg": "image/svg+xml"
   }[extname(file).toLowerCase()] ?? "application/octet-stream"

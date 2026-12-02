@@ -14,7 +14,7 @@ Kudzu compiles ordinary React-shaped TypeScript and TSX into complete static HTM
 
 > Experimental `0.17.x`: the compiler API and supported TSX surface may change.
 
-**Current release: [0.17.20](https://github.com/kudzujs/kudzu/releases/tag/v0.17.20).** The dev server supports streaming WebAssembly compilation, recognizes mixed-case asset extensions, and prints usable IPv6 URLs.
+**Current release: [0.17.21](https://github.com/kudzujs/kudzu/releases/tag/v0.17.21).** The dev server serves `.webmanifest` files as `application/manifest+json`.
 
 - [Documentation](https://kudzujs.cloud/docs)
 - [Installation guide](https://kudzujs.cloud/docs#install)

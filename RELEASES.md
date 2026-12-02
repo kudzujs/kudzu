@@ -1,5 +1,10 @@
 # Kudzu Releases
 
+## 0.17.21 - Web app manifests in development
+
+- Serve public `.webmanifest` files with the standard `application/manifest+json` media type in development.
+- Isolate the port, reload, and runtime route tests so parallel runs do not share fixture edits, locks, or build output.
+
 ## 0.17.20 - WebAssembly assets and IPv6 dev URLs
 
 - Serve WebAssembly as `application/wasm` so public modules can compile directly from the HTTP response. Match asset extensions without case sensitivity.

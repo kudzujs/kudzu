@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { spawn } from "node:child_process"
 import { once } from "node:events"
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
 import { createServer } from "node:http"
 import test from "node:test"
@@ -9,10 +9,16 @@ import { Script } from "node:vm"
 import { parseDevHost, parseDevPort } from "../framework/build.mjs"
 import { restoreState, snapshotState, stateSchema } from "../framework/dev-state.js"
 
-const fixture = new URL("./fixtures/dev/", import.meta.url)
-const source = new URL("src/pages/index.tsx", fixture)
-const output = new URL("dist/index.html", fixture)
 const command = new URL("../bin/kudzu.mjs", import.meta.url).pathname
+
+async function copyDevFixture(t, name, entries) {
+  const root = await mkdtemp(resolve(`test/fixtures/${name}-`))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  for (const entry of entries) {
+    await cp(new URL(`./fixtures/${name}/${entry}`, import.meta.url), join(root, entry), { recursive: true })
+  }
+  return root
+}
 
 test("dev rebuilds public assets on creation, modification and deletion", { timeout: 60000 }, async () => {
   for (const publicDir of ["public", "static/files", "../external/public"]) {
@@ -67,6 +73,7 @@ test("dev reloads config and keeps serving paths and public watchers in sync", {
     await writeFile(join(root, "src/style.css"), "p { color: green }")
     await writeFile(join(root, "public/message.txt"), "default asset")
     await writeFile(join(root, "static/message.txt"), "custom asset")
+    await writeFile(join(root, "static/site.webmanifest"), '{"name":"Kudzu"}')
     await writeFile(join(root, "static/empty.WASM"), Buffer.from("0061736d01000000", "hex"))
     await writeFile(config, 'export default { base: 42 }')
     server = spawn(process.execPath, [command, "dev"], { cwd: root, env: { ...process.env, PORT: "0" }, stdio: ["ignore", "pipe", "pipe"] })
@@ -88,6 +95,9 @@ test("dev reloads config and keeps serving paths and public watchers in sync", {
     assert.equal((await fetch(`${url}/portal/assets/style.css`)).status, 200)
     assert.equal((await fetch(url)).status, 404)
     assert.equal(await (await fetch(`${url}/portal/message.txt`)).text(), "custom asset")
+    const manifest = await fetch(`${url}/portal/site.webmanifest`)
+    assert.match(manifest.headers.get("content-type"), /^application\/manifest\+json\b/)
+    assert.deepEqual(await manifest.json(), { name: "Kudzu" })
     await WebAssembly.compileStreaming(fetch(`${url}/portal/empty.WASM`))
     await writeFile(join(root, "static/message.txt"), "updated asset")
     await events.next("reload")
@@ -140,7 +150,8 @@ test("uses HOST when the dev server must be reachable through a proxy", () => {
   assert.equal(parseDevHost(" 0.0.0.0 "), "0.0.0.0")
 })
 
-test("uses the next available port when PORT is occupied", async () => {
+test("uses the next available port when PORT is occupied", async t => {
+  const fixture = await copyDevFixture(t, "dev", ["src"])
   const blocker = createServer()
   let server
   try {
@@ -154,15 +165,15 @@ test("uses the next available port when PORT is occupied", async () => {
     })
     const url = await serverUrl(server)
     assert.ok(Number(new URL(url).port) > occupiedPort)
-    assert.equal((await fetch(url)).status, 200)
+    const page = await fetch(url)
+    assert.equal(page.status, 200)
+    assert.match(await page.text(), /Original dev fixture/)
   } finally {
     blocker.close()
     if (server?.exitCode === null) {
       server.kill()
       await once(server, "exit")
     }
-    await rm(new URL("./fixtures/dev/dist", import.meta.url), { recursive: true, force: true })
-    await rm(new URL("./fixtures/dev/.kudzu", import.meta.url), { recursive: true, force: true })
   }
 })
 
@@ -276,7 +287,10 @@ test("clears stale snapshots, expires safely, and rejects unsafe values", () => 
   assert.deepEqual(restoreState({ getItem() { throw new Error("denied") } }, "/"), [])
 })
 
-test("dev server reports build errors and reloads without changing output HTML", async () => {
+test("dev server reports build errors and reloads without changing output HTML", async t => {
+  const fixture = await copyDevFixture(t, "dev", ["src", "public"])
+  const source = join(fixture, "src/pages/index.tsx")
+  const output = join(fixture, "dist/index.html")
   const original = await readFile(source, "utf8")
   let server
   let events
@@ -359,18 +373,15 @@ test("dev server reports build errors and reloads without changing output HTML",
     await events.next("reload")
   } finally {
     events?.close()
-    await writeFile(source, original)
     if (server?.exitCode === null) {
       server.kill()
       await once(server, "exit")
     }
-    await rm(new URL("dist", fixture), { recursive: true, force: true })
-    await rm(new URL(".kudzu", fixture), { recursive: true, force: true })
   }
 })
 
-test("dev server resolves validated runtime route fallbacks after exact files", async () => {
-  const runtimeFixture = new URL("./fixtures/runtime-params-dev/", import.meta.url)
+test("dev server resolves validated runtime route fallbacks after exact files", async t => {
+  const runtimeFixture = await copyDevFixture(t, "runtime-params-dev", ["src", "kudzu.config.mjs"])
   let server
   try {
     server = spawn(process.execPath, [command, "dev"], {
@@ -417,8 +428,6 @@ test("dev server resolves validated runtime route fallbacks after exact files", 
       server.kill()
       await once(server, "exit")
     }
-    await rm(new URL("dist", runtimeFixture), { recursive: true, force: true })
-    await rm(new URL(".kudzu", runtimeFixture), { recursive: true, force: true })
   }
 })
 
