@@ -77,11 +77,11 @@ export async function startDevServer({ build, port, host, root, sourceDirectory,
           matchedRoute = rewrite.pattern
         }
       }
-      const isHtml = extname(file) === ".html"
-      const content = isHtml
+      const type = contentType(file)
+      const content = type.startsWith("text/html;")
         ? injectDevClient(buildError ? errorPage(buildError) : await readFile(file, "utf8"), session, revision, buildError ? [] : await devSchema(workDirectory, withBase(base, stripBaseStrict(pathname, decodeURIComponent(base))), matchedRoute))
         : await readFile(file)
-      response.writeHead(200, { "content-type": contentType(file), "cache-control": "no-store" })
+      response.writeHead(200, { "content-type": type, "cache-control": "no-store" })
       response.end(content)
     } catch {
       response.writeHead(404, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" })

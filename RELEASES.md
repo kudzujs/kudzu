@@ -1,5 +1,9 @@
 # Kudzu Releases
 
+## 0.17.22 - Live reload for mixed-case HTML files
+
+- Inject the development live reload client into public HTML files even when their extension is uppercase or mixed-case. The file on disk is unchanged.
+
 ## 0.17.21 - Web app manifests in development
 
 - Serve public `.webmanifest` files with the standard `application/manifest+json` media type in development.

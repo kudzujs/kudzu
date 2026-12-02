@@ -340,7 +340,8 @@ test("dev server reports build errors and reloads without changing output HTML",
     assert.match(helper.headers.get("content-type"), /^text\/javascript/)
     assert.match(await helper.text(), /snapshotState/)
 
-    const publicPage = await fetch(`${url}/body.html`)
+    const publicPage = await fetch(`${url}/body.HtMl`)
+    assert.match(publicPage.headers.get("content-type"), /^text\/html\b/)
     const widget = await fetch(`${url}/widget.mjs`)
     assert.equal(widget.status, 200)
     assert.match(widget.headers.get("content-type"), /^text\/javascript\b/)
