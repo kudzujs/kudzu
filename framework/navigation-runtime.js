@@ -354,7 +354,10 @@ function updateHead(incoming) {
 }
 
 function focusAndScroll(url) {
-  const hashTarget = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null
+  let id = url.hash.slice(1)
+  // A literal percent is valid in an HTML id even when it isn't a URI escape.
+  try { id = decodeURIComponent(id) } catch {}
+  const hashTarget = id ? document.getElementById(id) : null
   const target = hashTarget ?? routeElement("h1") ?? routeElement("main")
   if (target) {
     if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1")

@@ -51,8 +51,19 @@ if (sessionStorage.kNavigationFallback) {
     }, { once: true })
     document.querySelector("[data-item-malformed]").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }))
     if (intercepted || item() !== beforeMalformed || id() !== "pine") throw new Error("runtime-malformed-commit")
-    document.querySelector("[data-item-new]").click()
-    await waitFor(() => document.querySelector('[data-route="new-item"]'))
+    const layoutCount = document.querySelector("[data-layout-count]")
+    layoutCount.click()
+    await waitFor(() => layoutCount.textContent === "Layout 1")
+    const newItem = document.querySelector("[data-item-new]")
+    newItem.hash = "100%"
+    newItem.click()
+    await waitFor(() => document.activeElement.id === "100%", "literal-percent-fragment")
+    if (!document.querySelector('[data-route="new-item"]')) throw new Error("runtime-exact-precedence")
+    const cart = document.querySelector('a[href="/shop/cart"]')
+    cart.hash = "missing%"
+    cart.click()
+    await waitFor(() => location.hash === "#missing%" && document.activeElement.matches('[data-route="cart"] h1'), "missing-fragment-heading")
+    if (layoutCount.textContent !== "Layout 1") throw new Error("fragment-layout-state")
     if (document.querySelector("[data-layout]") !== originalLayout) throw new Error("runtime-exact-precedence")
     document.body.dataset.runtimeBrowserTest = "pass"
   } catch (error) {

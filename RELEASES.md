@@ -1,5 +1,9 @@
 # Kudzu Releases
 
+## 0.17.23 - Focus percent-sign fragments after navigation
+
+- Following a link such as `/items/new#100%` now focuses and scrolls to the matching ID without a document reload. When the ID is absent, enhanced navigation retains its normal heading fallback.
+
 ## 0.17.22 - Live reload for mixed-case HTML files
 
 - Inject the development live reload client into public HTML files even when their extension is uppercase or mixed-case. The file on disk is unchanged.
