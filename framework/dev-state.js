@@ -78,16 +78,15 @@ function jsonSafe(value, seen = new Set()) {
   if (value === null || typeof value === "string" || typeof value === "boolean") return true
   if (typeof value === "number") return Number.isFinite(value) && !Object.is(value, -0)
   if (!value || typeof value !== "object" || seen.has(value) || Object.getOwnPropertySymbols(value).length) return false
-  if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype) return false
+  const array = Array.isArray(value)
+  if (Object.getPrototypeOf(value) !== (array ? Array.prototype : Object.prototype)) return false
 
   const descriptors = Object.getOwnPropertyDescriptors(value)
-  if (Array.isArray(value)) {
-    if (Object.keys(descriptors).some(key => key !== "length" && !/^(0|[1-9]\d*)$/.test(key))) return false
-    if (Object.keys(value).length !== value.length) return false
-  }
+  if (array && Object.keys(descriptors).length !== value.length + 1) return false
   seen.add(value)
   for (const [key, descriptor] of Object.entries(descriptors)) {
-    if (Array.isArray(value) && key === "length") continue
+    if (array && key === "length") continue
+    if (array && (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= value.length)) return false
     if (!descriptor.enumerable || !("value" in descriptor) || !jsonSafe(descriptor.value, seen)) {
       seen.delete(value)
       return false

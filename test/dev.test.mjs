@@ -268,6 +268,13 @@ test("clears stale snapshots, expires safely, and rejects unsafe values", () => 
   assert.equal(snapshotState(storage, "/", new Map([["s0", () => {}]]), schema, 1), false)
   const cycle = {}; cycle.self = cycle
   assert.equal(snapshotState(storage, "/", new Map([["s0", cycle]]), schema, 1), false)
+  const sparse = Array(1)
+  sparse[4294967295] = "not an array index"
+  class CustomArray extends Array { toJSON() { return ["replacement"] } }
+  for (const array of [sparse, new CustomArray("original")]) {
+    assert.equal(snapshotState(storage, "/", new Map([["s0", array]]), schema, 1), false)
+    assert.equal(storage.getItem("__kudzu_state:/"), null)
+  }
   assert.equal(snapshotState(storage, "/docs?q=1#one", new Map([["s0", 1]]), schema, 1), true)
   assert.equal(storage.getItem("__kudzu_state:/docs"), null)
   assert.equal(storage.getItem("__kudzu_state:/docs?q=1#two"), null)

@@ -1,5 +1,9 @@
 # Kudzu Releases
 
+## 0.17.24 - Preserve array state correctly during live reload
+
+- Skip sparse arrays with out-of-range properties and arrays with custom prototypes when snapshotting development state. These values could previously be restored with missing or replaced contents. Ordinary dense JSON-safe arrays still round-trip.
+
 ## 0.17.23 - Focus percent-sign fragments after navigation
 
 - Following a link such as `/items/new#100%` now focuses and scrolls to the matching ID without a document reload. When the ID is absent, enhanced navigation retains its normal heading fallback.

@@ -14,7 +14,7 @@ Kudzu compiles ordinary React-shaped TypeScript and TSX into complete static HTM
 
 > Experimental `0.17.x`: the compiler API and supported TSX surface may change.
 
-**Current release: [0.17.23](https://github.com/kudzujs/kudzu/releases/tag/v0.17.23).** Enhanced navigation can focus a destination such as `#100%` without losing shared layout state.
+**Current release: [0.17.24](https://github.com/kudzujs/kudzu/releases/tag/v0.17.24).** Live reload skips array state that cannot be faithfully saved as JSON.
 
 - [Documentation](https://kudzujs.cloud/docs)
 - [Installation guide](https://kudzujs.cloud/docs#install)
